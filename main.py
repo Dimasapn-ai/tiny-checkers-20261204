@@ -26,36 +26,43 @@ def E(b,s):
  return s*v+4
 def C(b,s,w,P,O):
  p=b[s];a=0
- for d in (range(4) if abs(p)==2 else ((0,1) if w>0 else (2,3))):
+ for d in (range(4) if p*p==4 else ((0,1) if w>0 else (2,3))):
   j=JM[s][d]
   if j:
    m,l=j
    if not b[l] and b[m]*w<0:
     a=1;q=b[m];b[m]=0;b[s]=0;r=l//4
-    if abs(p)==1 and ((w>0 and r==7) or (w<0 and r==0)):b[l]=w*2;O.append(P+[l]);b[l]=0
+    if p*p==1 and ((w>0 and r==7) or (w<0 and r==0)):b[l]=w*2;O.append(P+[l]);b[l]=0
     else:b[l]=p;C(b,l,w,P+[l],O);b[l]=0
     b[s]=p;b[m]=q
  if not a and len(P)>1:O.append(P)
 def G(b,w):
  O=[]
  for s in range(32):
-  if b[s]*w>0:C(b,s,w,[s],O)
+  p=b[s]
+  if p*w>0:
+   for d in (range(4) if p*p==4 else ((0,1) if w>0 else (2,3))):
+    j=JM[s][d]
+    if j:
+     m,l=j
+     if not b[l] and b[m]*w<0:C(b,s,w,[s],O);break
  if O:return O
  for s in range(32):
   p=b[s]
   if p*w>0:
-   for d in (range(4) if abs(p)==2 else ((0,1) if w>0 else (2,3))):
+   for d in (range(4) if p*p==4 else ((0,1) if w>0 else (2,3))):
     t=ST[s][d]
     if t>=0 and not b[t]:O.append([s,t])
  return O
 def A(b,m,w):
  p=b[m[0]];b[m[0]]=0
  for a,c in zip(m,m[1:]):
-  if abs(c//4-a//4)==2:
+  z=c//4-a//4
+  if z*z==4:
    r1=a//4;f1=2*(a%4)+(r1&1);r2=c//4;f2=2*(c%4)+(r2&1);rm=(r1+r2)//2;fm=(f1+f2)//2;b[rm*4+(fm-(rm&1))//2]=0
- e=m[-1];r=e//4;b[e]=w*2 if abs(p)==1 and ((w>0 and r==7) or (w<0 and r==0)) else p
+ e=m[-1];r=e//4;b[e]=w*2 if p*p==1 and ((w>0 and r==7) or (w<0 and r==0)) else p
 class X(Exception):pass
-N=[0];CAP=40000;TT={};MA=100000
+N=[0];CAP=20000;TT={};MA=100000
 def Q(b,w,al,be,pl):
  N[0]+=1
  if N[0]>CAP:raise X
@@ -73,6 +80,7 @@ def Q(b,w,al,be,pl):
 def R(b,w,d,al,be,pl):
  N[0]+=1
  if N[0]>CAP:raise X
+ if len(TT)>200000:TT.clear()
  k=(bytes(b),w);e=TT.get(k);tm=0
  if e and e[0]>=d:
   if e[2]==0:return e[1]
@@ -92,7 +100,7 @@ def R(b,w,d,al,be,pl):
  TT[k]=(d,al,0 if al>a0 else 2,bs)
  return al
 def B(b,w):
- n=sum(1 for p in b if p);Dm=9 if n<=12 else 8 if n<=18 else 7;ms=G(b,w)
+ n=sum(1 for p in b if p);Dm=8 if n<=12 else 7 if n<=18 else 6;ms=G(b,w)
  if not ms:return []
  bm=ms[0]
  for d in range(1,Dm+1):
