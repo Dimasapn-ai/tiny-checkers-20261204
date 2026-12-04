@@ -1,3 +1,6 @@
+# Tiny checkers engine: iterative-deepening alpha-beta (depth 6-8 by piece
+# count, fixed 20000-node budget per depth) with capture quiescence, a
+# transposition table and piece-square evaluation. Deterministic: no clock.
 import os,json,urllib.request as u
 from array import array
 U=os.environ['MAKEFUN_ENV_URL']
